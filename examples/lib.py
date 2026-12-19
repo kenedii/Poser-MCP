@@ -51,3 +51,39 @@ def part_pos(part, figure="Andy2"):
 
 def center_of(part, figure="Andy2"):
     return [c / K for c in call("actor_info", name=part, figure=figure)["bounds"]["center"]]
+
+# ---------------- bulk geometry (build in Python, send as few big meshes) ----------------
+import random as rmod
+class Geo:
+    """Accumulates verts/faces in meters; flush() sends one mesh (scaled to PNU)."""
+    def __init__(self): self.v = []; self.f = []
+    def box(self, cx, cy, cz, sx, sy, sz, rot=0.0, bottom=True):
+        c, s = math.cos(rot), math.sin(rot); b = len(self.v)
+        for dx in (-.5, .5):
+            for dy in (-.5, .5):
+                for dz in (-.5, .5):
+                    x, z = dx * sx, dz * sz
+                    self.v.append([cx + x * c - z * s, cy + dy * sy, cz + x * s + z * c])
+        i = lambda a: b + a   # index = dx*4+dy*2+dz
+        for q in ([0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]):
+            self.f.append([i(k) for k in q])
+    def quad(self, p0, p1, p2, p3):
+        b = len(self.v); self.v += [list(p0), list(p1), list(p2), list(p3)]; self.f.append([b, b+1, b+2, b+3])
+    def sphere(self, cx, cy, cz, r, seg=8, rings=5):
+        b = len(self.v)
+        for j in range(rings + 1):
+            th = math.pi * j / rings
+            for i in range(seg):
+                ph = 2 * math.pi * i / seg
+                self.v.append([cx + r * math.sin(th) * math.cos(ph), cy + r * math.cos(th), cz + r * math.sin(th) * math.sin(ph)])
+        for j in range(rings):
+            for i in range(seg):
+                a = b + j * seg + i; n = b + j * seg + (i + 1) % seg
+                self.f.append([a, n, n + seg, a + seg])
+    def count(self): return len(self.f)
+    def flush(self, name, material="Surface", **mat):
+        if not self.f: return
+        verts = [[x * K, y * K, z * K] for x, y, z in self.v]
+        call("mesh_create", name=name, vertices=verts, faces=self.f, materials=[material], smooth=False)
+        if mat: call("material_set", target=name, **mat)
+        n = len(self.f); self.v = []; self.f = []; return n
