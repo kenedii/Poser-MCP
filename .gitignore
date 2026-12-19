@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 renders/tests/
 docs/probe/
+video/frames/
+video/clips/
+video/*.log
+video/*.mp4
+video/*.wav
+video/poser_tmp/

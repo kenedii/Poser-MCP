@@ -44,3 +44,6 @@ agent <-MCP/stdio-> poser_mcp/server.py <-TCP 127.0.0.1:47821-> PoserBridge add-
 ### Heavy scenes
 `examples/lib.py` has a `Geo` accumulator: build thousands of boxes/spheres/quads in Python and send them as a few big
 meshes with `mesh_create` (120k faces take ~1.5 s). Millions of faces render fine in SuperFly.
+
+## Showreel video
+`video/make_video.py` renders 1920x1080 SuperFly frames for 9 shots (camera paths + pose animation), `video/run_all.py` batches them with Poser restarts (long sessions slow down), `video/audio.py` synthesizes the soundtrack and `video/assemble.py` interpolates 8->24 fps, crossfades and muxes the audio into `video/showreel.mp4` (~110 s).

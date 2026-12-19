@@ -26,6 +26,8 @@ def light(kind, name, translate=None, point_at=None, **kw):
 def cam(translate, look_at, focal=40, name="Main Camera", **kw):
     return call("camera_set", name=name, translate=v(translate), look_at=v(look_at), focal=focal, make_current=True, **kw)
 def render(name, w=1280, h=960, samples=60, engine="superfly", **kw):
+    if os.environ.get("SHOT"):     # video driver builds the scene only, then renders frames itself
+        return {"seconds": 0, "skipped": True}
     p = os.path.join(OUT, name + ".png")
     return call("render", path=p, engine=engine, width=w, height=h, superfly={"PixelSamples": samples}, **kw)
 def preview(name="_preview", w=800, h=600, camera=None):
