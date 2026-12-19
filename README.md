@@ -9,7 +9,7 @@ agent <-MCP/stdio-> poser_mcp/server.py <-TCP 127.0.0.1:47821-> PoserBridge add-
 * `poser_bridge/PoserBridge` - add-on that Poser auto-loads from `Runtime/Python/addons/PoserBridge`
   (symlinked into the Poser install). It runs a localhost-only, token-authenticated JSON server and executes every
   request on Poser's GUI thread. `api_*.py` modules are hot-reloadable (`poser_reload`) without restarting Poser.
-* `poser_mcp/server.py` - the MCP server (92+ tools, generated from `docs/api_intro.json`; regenerate with
+* `poser_mcp/server.py` - the MCP server (110+ tools, generated from `docs/api_intro.json`; regenerate with
   `python poser_mcp/gen_tools.py` while Poser is running). Image tools (`render`, `render_preview`,
   `viewport_screenshot`, `ui_screenshot`, `view_image`) return the picture inline so the agent can look at it and iterate.
 * `.mcp.json` - ready-made config (`python .../poser_mcp/server.py`). Requires `pip install mcp pillow`.
@@ -23,6 +23,11 @@ agent <-MCP/stdio-> poser_mcp/server.py <-TCP 127.0.0.1:47821-> PoserBridge add-
 | lights/cameras | `light_create/set/list`, `camera_create/set/list` |
 | materials | `material_set` (presets: chrome, glass, neon, gold...), `material_get`, full shader-node editing (`shader_node_add/set/connect/disconnect/delete`), `world_set/info` |
 | rendering | `render` (SuperFly/FireFly/Preview/Sketch), `render_preview`, `render_settings_get/set`, `render_animation`, `render_to_queue` |
+| geometry | `mesh_get` (read verts/faces), `mesh_edit` (offset/scale/noise/twist/bend/taper or replace verts), `actor_array` |
+| morphs | `morph_list`, `morph_set` (bulk dials) |
+| framing/lighting | `camera_frame` (auto-frame targets from azimuth/elevation), `light_rig` (three_point/studio/sunset/rim/top), `actor_look_at` |
+| multi-render | `turntable` (orbit renders + contact sheet shown inline), `render_multi_camera`, `make_contact_sheet` |
+| scene state | `snapshot_save/restore/list` (rollback while iterating), `scene_outline`, `scene_stats`, `material_bulk_set`, `batch` (many calls, one round trip), `environment_check` |
 | GUI parity | `ui_menu_list/invoke` (every menu command), `ui_click/drag/scroll/key/type`, `ui_screenshot`, `ui_room`, `ui_palette`, dialogs |
 | escape hatch | `poser_exec` - arbitrary Python in Poser (full `poser` module) |
 | lifecycle | `poser_status`, `poser_launch`, `poser_reload` |

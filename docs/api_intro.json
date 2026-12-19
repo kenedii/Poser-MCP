@@ -4,6 +4,11 @@
   "doc": "Topmost visible dialog (modal or not) if any.",
   "mod": "api_ui"
  },
+ "actor_array": {
+  "sig": "(name, count, offset=None, rotate_step=None, scale_step=None, name_prefix=None)",
+  "doc": "Duplicate a prop `count` times with cumulative offset [dx,dy,dz], rotation step [rx,ry,rz] degrees and\nmultiplicative scale step (number or [sx,sy,sz]).",
+  "mod": "api_misc"
+ },
  "actor_delete": {
   "sig": "(name, figure=None)",
   "doc": "",
@@ -18,6 +23,11 @@
   "sig": "(name=None, figure=None, parameters=False, bounds=True)",
   "doc": "",
   "mod": "api_scene"
+ },
+ "actor_look_at": {
+  "sig": "(name, target, figure=None)",
+  "doc": "Aim any actor/light/camera at an actor name or [x,y,z] world point.",
+  "mod": "api_misc"
  },
  "actor_parameters": {
   "sig": "(name=None, figure=None, filter=None, include_hidden=False, include_morphs=True, limit=300, only_nonzero=False)",
@@ -34,10 +44,20 @@
   "doc": "Dismiss the start-up 'Launcher' dialog by pressing its Open Scene button.",
   "mod": "api_ui"
  },
+ "batch": {
+  "sig": "(calls, stop_on_error=True)",
+  "doc": "Run many API calls in one round trip: calls=[{\"fn\":\"actor_set\",\"args\":{...}}, ...]. Returns each result.",
+  "mod": "api_misc"
+ },
  "camera_create": {
   "sig": "(kind='dolly', name=None, translate=None, rotate=None, focal=None, look_at=None)",
   "doc": "",
   "mod": "api_scene"
+ },
+ "camera_frame": {
+  "sig": "(targets=None, camera=None, azimuth=30.0, elevation=12.0, margin=1.25, focal=None)",
+  "doc": "Place a camera so the given actors/figures (default: everything) fill the frame, seen from azimuth/elevation\n(degrees; azimuth 0 = +Z side looking toward -Z).",
+  "mod": "api_misc"
  },
  "camera_list": {
   "sig": "()",
@@ -53,6 +73,11 @@
   "sig": "(hwnd, path)",
   "doc": "Capture a window (even if covered by others) with PrintWindow and save as PNG.",
   "mod": "api_ui"
+ },
+ "environment_check": {
+  "sig": "()",
+  "doc": "Sanity info for agents: Poser version, scene validity, current renderer/camera, free disk on the render\ncache drive.",
+  "mod": "api_misc"
  },
  "export_options": {
   "sig": "(format, kind='export')",
@@ -189,6 +214,11 @@
   "doc": "",
   "mod": "api_scene"
  },
+ "light_rig": {
+  "sig": "(kind='three_point', target=None, intensity=1.0, clear=False)",
+  "doc": "Create a standard light rig around `target` (or whole scene): three_point | studio | sunset | rim | top.\nReturns created light names. clear=True removes existing lights first.",
+  "mod": "api_misc"
+ },
  "light_set": {
   "sig": "(name, kind=None, on=None, color=None, intensity=None, shadow=None, translate=None, rotate=None, point_at=None, attenuation=None, angle_start=None, angle_end=None, dist_start=None, dist_end=None, shadow_blur=None, shadow_samples=None, shadow_bias=None, atmosphere_strength=None, rename=None, ao=None, _created=False)",
   "doc": "",
@@ -198,6 +228,16 @@
   "sig": "()",
   "doc": "",
   "mod": "api_ui"
+ },
+ "make_contact_sheet": {
+  "sig": "(paths, out, cols=None, thumb_width=480)",
+  "doc": "Tile images into a single JPEG so an agent can compare many renders at once.",
+  "mod": "api_misc"
+ },
+ "material_bulk_set": {
+  "sig": "(match, targets=None, **kwargs)",
+  "doc": "Apply material_set(**kwargs) to every material whose name contains `match` (case-insensitive) across\nall props/figures (or only `targets`). Returns how many were changed.",
+  "mod": "api_misc"
  },
  "material_copy": {
   "sig": "(source, source_material, dest, dest_material=None, source_figure=None, dest_figure=None)",
@@ -239,10 +279,30 @@
   "doc": "Create a prop from raw geometry.\n\nvertices:  [[x,y,z], ...] in PNU (Poser units; Andy is ~0.77 tall)\nfaces:     [[i0,i1,i2(,i3...)], ...]  vertex indices, counter-clockwise seen from outside\nuvs:       [[u,v], ...] optional texture vertices;  uv_faces: per-face indices into uvs (defaults to faces)\nmaterials: [\"Chrome\", \"Glass\"] optional material names;  face_materials: per-face index into `materials`",
   "mod": "api_mesh"
  },
+ "mesh_edit": {
+  "sig": "(name, figure=None, vertices=None, offset=None, scale=None, noise=None, noise_freq=2.0, seed=1, twist=None, bend=None, taper=None, axis='y')",
+  "doc": "Deform an existing prop's vertices in place.\n\nvertices: full replacement list [[x,y,z],...] (same count);  offset [dx,dy,dz];  scale [sx,sy,sz] about the\ncentroid;  noise: amplitude of smooth sin-noise displacement along the normal-ish radial direction;\ntwist: degrees of twist per unit along `axis`;  bend: degrees of total bend about the z-ish axis across\nthe extent;  taper: scale factor at the +end (1 at -end) along `axis`.",
+  "mod": "api_misc"
+ },
+ "mesh_get": {
+  "sig": "(name, figure=None, world=False, max_vertices=20000, include_faces=True)",
+  "doc": "Read an actor's geometry: vertices (local or world space, PNU) and polygons (vertex index lists).",
+  "mod": "api_misc"
+ },
  "mesh_primitive": {
   "sig": "(kind, name=None, material='Surface', translate=None, rotate=None, scale=None, smooth=True, flip_normals=False, params=None)",
   "doc": "",
   "mod": "api_mesh"
+ },
+ "morph_list": {
+  "sig": "(figure=None, query=None, limit=200)",
+  "doc": "List morph-target dials on a figure (optionally filtered by substring), with current values.",
+  "mod": "api_misc"
+ },
+ "morph_set": {
+  "sig": "(values, figure=None, frame=None)",
+  "doc": "Set many dials at once: values = {\"actor.param\": v} or {\"param\": v} (searched across the figure's actors,\nor the whole scene when figure is omitted).",
+  "mod": "api_misc"
  },
  "movie_formats": {
   "sig": "()",
@@ -284,6 +344,11 @@
   "doc": "Render a frame range to numbered images; optionally assemble a movie (Poser's MovieMaker).",
   "mod": "api_render"
  },
+ "render_multi_camera": {
+  "sig": "(folder, cameras=None, width=640, height=480, engine='preview', contact_sheet=True)",
+  "doc": "Render from every (or the listed) camera in the scene.",
+  "mod": "api_misc"
+ },
  "render_preview": {
   "sig": "(path, width=640, height=480, camera=None, engine='preview')",
   "doc": "Fast preview image (OpenGL 'Preview' engine by default, ~1 second).",
@@ -324,6 +389,11 @@
   "doc": "",
   "mod": "api_scene"
  },
+ "scene_outline": {
+  "sig": "()",
+  "doc": "Hierarchy tree of every actor (parent -> children), with kind and visibility.",
+  "mod": "api_misc"
+ },
  "scene_save": {
   "sig": "(path=None)",
   "doc": "",
@@ -333,6 +403,11 @@
   "sig": "(frame=None, num_frames=None, fps=None, output_res=None, background_color=None, foreground_color=None, ground_color=None, shadow_color=None, ground_shadows=None, display_style=None, use_limits=None, current_camera=None, output_range=None, background_image=None, clear_background_image=False, render_dim_autoscale=None)",
   "doc": "",
   "mod": "api_scene"
+ },
+ "scene_stats": {
+  "sig": "()",
+  "doc": "Counts: actors by kind, total vertices/polygons, figures, lights, cameras, materials.",
+  "mod": "api_misc"
  },
  "select": {
   "sig": "(name=None, figure=None, kind=None)",
@@ -373,6 +448,26 @@
   "sig": "(target, material, node, engine='cycles', figure=None)",
   "doc": "",
   "mod": "api_materials"
+ },
+ "snapshot_list": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_misc"
+ },
+ "snapshot_restore": {
+  "sig": "(name='default')",
+  "doc": "Restore dial values saved by snapshot_save (actors that no longer exist are skipped).",
+  "mod": "api_misc"
+ },
+ "snapshot_save": {
+  "sig": "(name='default')",
+  "doc": "Save every actor's transform (+ all non-morph dial values) in memory so you can try changes and roll back.",
+  "mod": "api_misc"
+ },
+ "turntable": {
+  "sig": "(folder, targets=None, count=8, width=640, height=480, engine='preview', elevation=12.0, margin=1.25, basename='turn', contact_sheet=True)",
+  "doc": "Render `count` views orbiting the targets (default whole scene). Optionally tiles them into a contact sheet.\nReturns file paths.",
+  "mod": "api_misc"
  },
  "ui_click": {
   "sig": "(x, y, target='auto', button='left', double=False, hold_ms=40)",

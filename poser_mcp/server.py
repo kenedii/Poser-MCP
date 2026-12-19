@@ -150,6 +150,8 @@ def _dispatch(name, args):
                 p = r.get("path") or p
             if p and os.path.exists(p):
                 content.append(image_content(p))
+        elif isinstance(r, dict) and r.get("sheet") and os.path.exists(r["sheet"]):
+            content.append(image_content(r["sheet"]))
         return content
     except BridgeUnavailable as e:
         raise RuntimeError(str(e))
