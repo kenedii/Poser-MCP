@@ -37,3 +37,10 @@ agent <-MCP/stdio-> poser_mcp/server.py <-TCP 127.0.0.1:47821-> PoserBridge add-
 ## Examples (`examples/sceneN.py` -> `renders/*.png`, 1280x960 SuperFly)
 1. `01_chrome_butler_sky_mansion` 2. `02_neon_server_room_robot` 3. `03_bliss_dreamscape_crt_clouds`
 4. `04_blobject_plaza_dance` 5. `05_cyber_disco_trio` 6. `06_robot_at_1999_pc`
+7. `07_megacity_giant_chrome_robot` (~0.75M faces: towers, 10k+ lit windows, traffic trails, drone swarm)
+8. `08_y2k_ball_pit_robot` (1.6M faces of glossy balls)
+9. `09_orbital_station_galaxy_robot` (~0.7M faces: spiral galaxy, asteroid belt, rings, planet)
+
+### Heavy scenes
+`examples/lib.py` has a `Geo` accumulator: build thousands of boxes/spheres/quads in Python and send them as a few big
+meshes with `mesh_create` (120k faces take ~1.5 s). Millions of faces render fine in SuperFly.
