@@ -1,0 +1,36 @@
+"""Scene 6: 1999 computer lab at night - a robot seated at a beige PC, CRT glow, lava-lamp."""
+import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib import *
+new_scene()
+mat("Andy2", material="Body", preset="chrome")
+call("figure_set", name="Andy2", ik={"LeftLeg": False, "RightLeg": False})
+pose({"Left Thigh": {"Bend": -88}, "Right Thigh": {"Bend": -88}, "Left Shin": {"Bend": 88}, "Right Shin": {"Bend": 88},
+      "Right Shoulder": {"Up-Down": 62, "Back-Front": -10}, "Left Shoulder": {"Down-Up": -62, "Front-Back": 10},
+      "Right Forearm": {"Bend": 70}, "Left Forearm": {"Bend": 70}, "Chest": {"Bend": 8}, "Head": {"Bend": 8}})
+call("figure_set", name="Andy2", drop_to_floor=True)
+hip = center_of("Hip"); hy = hip[1]; print("hip y(m)", hy, "hip z", hip[2])
+fz = center_of("Left Foot")[2]; print("foot z", fz)
+prim("plane", "Floor", params={"width": 30, "depth": 30}); mat("Floor", preset="glossy_plastic", color=[0.1, 0.1, 0.14])
+prim("box", "Chair", t=[0, hy - 0.1, hip[2] - 0.03], params={"sx": 0.5, "sy": 0.06, "sz": 0.5}); mat("Chair", preset="plastic", color=[0.1, 0.1, 0.1])
+prim("cylinder", "ChairPost", t=[0, (hy - 0.1) / 2, hip[2] - 0.03], params={"radius": 0.03, "height": hy - 0.1, "segments": 12}); mat("ChairPost", preset="chrome")
+prim("box", "ChairBack", t=[0, hy + 0.3, hip[2] - 0.3], params={"sx": 0.46, "sy": 0.6, "sz": 0.05}); mat("ChairBack", preset="plastic", color=[0.1, 0.1, 0.1])
+dz = hip[2] + 0.95          # desk in front of the robot (robot faces +Z)
+ty = hy + 0.18
+prim("box", "Desk", t=[0, ty - 0.02, dz], params={"sx": 2.2, "sy": 0.05, "sz": 0.9}); mat("Desk", preset="plastic", color=[0.75, 0.68, 0.5])
+for i, (lx, lz) in enumerate([(-1.0, -0.4), (1.0, -0.4), (-1.0, 0.4), (1.0, 0.4)]):
+    prim("box", "DeskLeg%d" % i, t=[lx, ty / 2 - 0.02, dz + lz], params={"sx": 0.05, "sy": ty - 0.04, "sz": 0.05}); mat("DeskLeg%d" % i, preset="brushed_steel")
+prim("box", "PC", t=[0.85, ty + 0.2, dz + 0.1], params={"sx": 0.22, "sy": 0.42, "sz": 0.5}); mat("PC", preset="plastic", color=[0.82, 0.8, 0.7])
+prim("box", "CRT", t=[-0.1, ty + 0.27, dz + 0.1], params={"sx": 0.5, "sy": 0.42, "sz": 0.5}); mat("CRT", preset="plastic", color=[0.82, 0.8, 0.7])
+prim("box", "CRTback", t=[-0.1, ty + 0.25, dz + 0.4], params={"sx": 0.35, "sy": 0.3, "sz": 0.3}); mat("CRTback", preset="plastic", color=[0.8, 0.78, 0.68])
+prim("box", "Screen", t=[-0.1, ty + 0.28, dz - 0.16], params={"sx": 0.4, "sy": 0.32, "sz": 0.02}); mat("Screen", preset="neon", emission_color=[0.2, 1.0, 0.45], emission_strength=7)
+prim("box", "Keyboard", t=[-0.1, ty + 0.02, dz - 0.3], params={"sx": 0.46, "sy": 0.025, "sz": 0.16}); mat("Keyboard", preset="plastic", color=[0.8, 0.78, 0.68])
+prim("box", "Floppy", t=[0.85, ty + 0.3, dz - 0.16], params={"sx": 0.14, "sy": 0.01, "sz": 0.01}); mat("Floppy", preset="black_gloss")
+prim("cone", "LavaLamp", t=[-0.9, ty + 0.2, dz + 0.1], params={"radius": 0.09, "radius_top": 0.05, "height": 0.4, "segments": 24} if False else {"radius": 0.09, "height": 0.4, "segments": 24}); mat("LavaLamp", preset="neon", emission_color=[1.0, 0.2, 0.6], emission_strength=6)
+prim("sphere", "Mouse", t=[0.2, ty + 0.03, dz - 0.25], params={"radius": 0.03, "segments": 12, "rings": 8}); mat("Mouse", preset="plastic", color=[0.8, 0.78, 0.68])
+prim("plane", "Poster", t=[0, 2.0, dz + 1.2], r=[90, 0, 0], params={"width": 4, "depth": 2}); mat("Poster", preset="neon", emission_color=[0.1, 0.2, 0.9], emission_strength=0.25)
+prim("plane", "SoftboxL", t=[-3.5, 1.8, -1.5], r=[0, 70, 90], params={"width": 2.5, "depth": 2.5}); mat("SoftboxL", preset="emissive", emission_color=[1, 0.6, 0.9], emission_strength=3)
+world(world_color=[0.07, 0.09, 0.2], background_color=[0.07, 0.09, 0.2])
+light("spot", "ScreenGlow", translate=[-0.1, ty + 0.5, dz - 0.8], point_at=[0, hy + 0.4, hip[2]], intensity=1.2, color=[0.4, 1, 0.6])
+prim("plane", "Rim", t=[2.5, 1.6, -2.2], r=[0, -35, -90], params={"width": 2.5, "depth": 2.5}); mat("Rim", preset="emissive", emission_color=[0.5, 0.8, 1.0], emission_strength=5)
+cam([-2.4, 1.2, -1.9], [0.1, hy + 0.3, dz - 0.35], focal=28)
+print(render("06_robot_at_1999_pc", w=1280, h=960, samples=96)["seconds"])

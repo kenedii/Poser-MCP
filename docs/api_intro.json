@@ -1,0 +1,462 @@
+{
+ "active_dialog": {
+  "sig": "()",
+  "doc": "Topmost visible dialog (modal or not) if any.",
+  "mod": "api_ui"
+ },
+ "actor_delete": {
+  "sig": "(name, figure=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "actor_duplicate": {
+  "sig": "(name, new_name=None, offset=None)",
+  "doc": "Duplicate a prop or figure via the Edit > Duplicate menu command.",
+  "mod": "api_scene"
+ },
+ "actor_info": {
+  "sig": "(name=None, figure=None, parameters=False, bounds=True)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "actor_parameters": {
+  "sig": "(name=None, figure=None, filter=None, include_hidden=False, include_morphs=True, limit=300, only_nonzero=False)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "actor_set": {
+  "sig": "(name=None, figure=None, translate=None, rotate=None, scale=None, scale_xyz=None, visible=None, visible_in_render=None, visible_in_camera=None, visible_in_reflections=None, casts_shadows=None, rename=None, parent=None, smooth=None, subdiv_levels=None, subdiv_render_levels=None, backface_cull=None, locked=None, params=None, frame=None, keyframe=False, drop_to_floor=False, point_at=None, world_origin=None)",
+  "doc": "Transform / configure any actor (prop, light, camera, body part).  translate/rotate are [x,y,z].",
+  "mod": "api_scene"
+ },
+ "auto_launcher": {
+  "sig": "(startup='Empty Scene')",
+  "doc": "Dismiss the start-up 'Launcher' dialog by pressing its Open Scene button.",
+  "mod": "api_ui"
+ },
+ "camera_create": {
+  "sig": "(kind='dolly', name=None, translate=None, rotate=None, focal=None, look_at=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "camera_list": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "camera_set": {
+  "sig": "(name=None, translate=None, rotate=None, look_at=None, focal=None, fstop=None, focus_distance=None, near=None, far=None, make_current=False, aperture_blades=None, shutter=None, params=None, focus_on=None, rename=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "capture_hwnd": {
+  "sig": "(hwnd, path)",
+  "doc": "Capture a window (even if covered by others) with PrintWindow and save as PNG.",
+  "mod": "api_ui"
+ },
+ "export_options": {
+  "sig": "(format, kind='export')",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "export_scene": {
+  "sig": "(path, format=None, options=None, selection_only=False)",
+  "doc": "Export through Poser's exporters (obj, fbx, glb, dae, dxf, abc, ...).",
+  "mod": "api_scene"
+ },
+ "figure_delete": {
+  "sig": "(name=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "figure_info": {
+  "sig": "(name=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "figure_parts": {
+  "sig": "(name=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "figure_set": {
+  "sig": "(name=None, visible=None, rename=None, ik=None, drop_to_floor=False, conform_to=None, straighten=False, reset=False, subdiv_levels=None, subdiv_render_levels=None, locked=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "gen_box": {
+  "sig": "(sx=1.0, sy=1.0, sz=1.0, bevel=0.0, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_capsule": {
+  "sig": "(radius=0.25, height=1.0, segments=24, rings=8, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_cone": {
+  "sig": "(radius=0.5, height=1.0, segments=32, cap=True, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_cylinder": {
+  "sig": "(radius=0.5, height=1.0, segments=32, cap=True, radius_top=None, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_extrude": {
+  "sig": "(outline, height=1.0, cap_top=True, cap_bottom=True, **_)",
+  "doc": "Extrude a 2D outline (x,z points, counter-clockwise seen from above) upward by `height`.",
+  "mod": "api_mesh"
+ },
+ "gen_lathe": {
+  "sig": "(profile, segments=32, closed_ends=False, angle=360.0, **_)",
+  "doc": "Revolve a 2D profile [[radius, height], ...] around the Y axis (first point is bottom).",
+  "mod": "api_mesh"
+ },
+ "gen_plane": {
+  "sig": "(width=1.0, depth=1.0, seg_x=1, seg_z=1, uv_repeat=(1, 1), **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_ring": {
+  "sig": "(radius=0.5, width=0.1, thickness=0.02, segments=64, **_)",
+  "doc": "Flat annulus/disc ring standing in XZ plane (useful for halos / rings / portals).",
+  "mod": "api_mesh"
+ },
+ "gen_sphere": {
+  "sig": "(radius=0.5, segments=32, rings=16, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_terrain": {
+  "sig": "(width=10.0, depth=10.0, seg_x=64, seg_z=64, height=1.0, frequency=3.0, seed=1, octaves=4, **_)",
+  "doc": "Smooth pseudo-random terrain (value-noise).",
+  "mod": "api_mesh"
+ },
+ "gen_torus": {
+  "sig": "(major=0.5, minor=0.15, segments=48, sides=16, **_)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_tube": {
+  "sig": "(path, radius=0.05, sides=12, cap=True, **_)",
+  "doc": "Sweep a circle along a 3D polyline path [[x,y,z],...].",
+  "mod": "api_mesh"
+ },
+ "hello": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api"
+ },
+ "import_model": {
+  "sig": "(path, name=None, scale_percent=None, place_on_floor=False, centered=False, options=None)",
+  "doc": "Import OBJ / FBX / DXF / COLLADA / LightWave etc. through Poser's importers.",
+  "mod": "api_scene"
+ },
+ "keyframes_delete": {
+  "sig": "(actor=None, figure=None, parameter=None, frame=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "keyframes_get": {
+  "sig": "(actor=None, figure=None, parameter=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "keyframes_set": {
+  "sig": "(actor=None, figure=None, keys=None, interpolation=None)",
+  "doc": "keys = {\"yRotate\": {\"0\": 0, \"30\": 360}, \"xTran\": {\"0\": -1, \"60\": 1}} (frame -> value).",
+  "mod": "api_scene"
+ },
+ "library_browse": {
+  "sig": "(category=None, path='', query=None, limit=200, kinds=None)",
+  "doc": "Browse / search the content libraries.  category: figure|pose|prop|light|camera|hair|hand|face|material|scene.",
+  "mod": "api_scene"
+ },
+ "library_load": {
+  "sig": "(path, kind=None, target=None, name=None, position=None, frame=None, material=None, setup_auto=True)",
+  "doc": "Load any library item.  The type is inferred from the extension: figure, pose, prop, light set, camera,\nhair, hand, face, material set/collection, scene (.pz3/.pzz).",
+  "mod": "api_scene"
+ },
+ "light_create": {
+  "sig": "(kind='spot', name=None, translate=None, rotate=None, color=None, intensity=None, shadow=None, point_at=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "light_list": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "light_set": {
+  "sig": "(name, kind=None, on=None, color=None, intensity=None, shadow=None, translate=None, rotate=None, point_at=None, attenuation=None, angle_start=None, angle_end=None, dist_start=None, dist_end=None, shadow_blur=None, shadow_samples=None, shadow_bias=None, atmosphere_strength=None, rename=None, ao=None, _created=False)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "main_frame": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "material_copy": {
+  "sig": "(source, source_material, dest, dest_material=None, source_figure=None, dest_figure=None)",
+  "doc": "Copy a material (via temporary material set file) from one object to another.",
+  "mod": "api_materials"
+ },
+ "material_get": {
+  "sig": "(target=None, material=None, figure=None, all_inputs=False)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "material_presets": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "material_save": {
+  "sig": "(target, material, path, figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "material_set": {
+  "sig": "(target=None, material=None, figure=None, color=None, texture=None, texture_scale=None, diffuse=None, roughness=None, specular=None, specular_color=None, metallic=None, reflectivity=None, reflection_blur=None, opacity=None, transmission=None, ior=None, emission_color=None, emission_strength=None, emission_texture=None, bump=None, bump_texture=None, translucence=None, cycles=None, firefly=None, preset=None)",
+  "doc": "Set high-level surface properties on both render engines at once.\n\ncolor/texture -> base color; roughness 0..1; metallic 0..1; reflectivity 0..1 (mirror strength);\nopacity 0..1; transmission 0..1 + ior (glass); emission_color/strength (glow); bump/bump_texture.\n`preset` starts from a named recipe (see material_presets) which the other args then override.\n`cycles` / `firefly` accept raw {input: value} dicts for the Principled / Poser Surface nodes.",
+  "mod": "api_materials"
+ },
+ "materials_list": {
+  "sig": "(target=None, figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "menu_items": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "mesh_create": {
+  "sig": "(name, vertices, faces, uvs=None, uv_faces=None, materials=None, face_materials=None, translate=None, rotate=None, scale=None, smooth=True, weld=False, flip_normals=False)",
+  "doc": "Create a prop from raw geometry.\n\nvertices:  [[x,y,z], ...] in PNU (Poser units; Andy is ~0.77 tall)\nfaces:     [[i0,i1,i2(,i3...)], ...]  vertex indices, counter-clockwise seen from outside\nuvs:       [[u,v], ...] optional texture vertices;  uv_faces: per-face indices into uvs (defaults to faces)\nmaterials: [\"Chrome\", \"Glass\"] optional material names;  face_materials: per-face index into `materials`",
+  "mod": "api_mesh"
+ },
+ "mesh_primitive": {
+  "sig": "(kind, name=None, material='Surface', translate=None, rotate=None, scale=None, smooth=True, flip_normals=False, params=None)",
+  "doc": "",
+  "mod": "api_mesh"
+ },
+ "movie_formats": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_render"
+ },
+ "pose_get": {
+  "sig": "(figure=None, include_morphs=False, tolerance=0.0001, parts=None)",
+  "doc": "Return every non-default parameter of a figure as {part: {param: value}}.",
+  "mod": "api_scene"
+ },
+ "pose_set": {
+  "sig": "(figure=None, pose=None, frame=None, keyframe=False, reset_first=False)",
+  "doc": "pose = {\"Head\": {\"xRotate\": 10, \"yRotate\": -20}, \"Left Forearm\": {\"bend\": 80}}.\n\nNames are matched leniently (Poser's dial labels, e.g. 'Bend', 'Twist', 'Side-Side').",
+  "mod": "api_scene"
+ },
+ "poser_info": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "project_point": {
+  "sig": "(point)",
+  "doc": "World -> screen projection for the current camera (useful for verifying framing).",
+  "mod": "api_scene"
+ },
+ "redo": {
+  "sig": "(n=1)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "render": {
+  "sig": "(path, engine=None, width=None, height=None, firefly=None, superfly=None, camera=None, frame=None, fmt=None, quality=None, background=None, transparent=None, keep_settings=False)",
+  "doc": "Render the current scene and save it to `path` (png/jpg/tif/bmp). Blocks until finished.",
+  "mod": "api_render"
+ },
+ "render_animation": {
+  "sig": "(folder, basename='frame', start=None, end=None, engine=None, width=None, height=None, fmt='png', firefly=None, superfly=None, make_movie=None, fps=None)",
+  "doc": "Render a frame range to numbered images; optionally assemble a movie (Poser's MovieMaker).",
+  "mod": "api_render"
+ },
+ "render_preview": {
+  "sig": "(path, width=640, height=480, camera=None, engine='preview')",
+  "doc": "Fast preview image (OpenGL 'Preview' engine by default, ~1 second).",
+  "mod": "api_render"
+ },
+ "render_settings_get": {
+  "sig": "(engine=None)",
+  "doc": "",
+  "mod": "api_render"
+ },
+ "render_settings_set": {
+  "sig": "(engine=None, width=None, height=None, resolution_scale=None, firefly=None, superfly=None, anti_aliased=None, cast_shadows=None, bump_maps=None, texture_maps=None, render_over=None, threads=None, separate_process=None, ignore_shader_trees=None, output_range=None, dim_autoscale='exact')",
+  "doc": "firefly / superfly are dicts of option names (Poser's FireFly/SuperFly option names, or aliases like\npixel_samples, gi, bounces, samples, ...).",
+  "mod": "api_render"
+ },
+ "render_to_queue": {
+  "sig": "(path, width=None, height=None, is_movie=False)",
+  "doc": "Hand the render to Poser's Queue Manager (separate process; Poser stays responsive).",
+  "mod": "api_render"
+ },
+ "scene_close": {
+  "sig": "(discard=True)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "scene_info": {
+  "sig": "(detail='normal')",
+  "doc": "Overview of the whole scene (figures, props, lights, cameras, settings).",
+  "mod": "api_scene"
+ },
+ "scene_new": {
+  "sig": "(template='Empty Scene')",
+  "doc": "Start a new document.  template: startup scene name ('Empty Scene', 'Factory Scene', ...) or None.",
+  "mod": "api_scene"
+ },
+ "scene_open": {
+  "sig": "(path)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "scene_save": {
+  "sig": "(path=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "scene_set": {
+  "sig": "(frame=None, num_frames=None, fps=None, output_res=None, background_color=None, foreground_color=None, ground_color=None, shadow_color=None, ground_shadows=None, display_style=None, use_limits=None, current_camera=None, output_range=None, background_image=None, clear_background_image=False, render_dim_autoscale=None)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "select": {
+  "sig": "(name=None, figure=None, kind=None)",
+  "doc": "Select an actor (or a whole figure if name matches a figure and kind='figure').",
+  "mod": "api_scene"
+ },
+ "shader_connect": {
+  "sig": "(target, material, from_node, to_node, to_input, from_output=None, figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "shader_disconnect": {
+  "sig": "(target, material, node, input, figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "shader_node_add": {
+  "sig": "(target, material, node_type, name=None, inputs=None, connect_to=None, connect_input=None, figure=None)",
+  "doc": "Create a node; optionally set inputs {name: value} and connect its output to node/input.",
+  "mod": "api_materials"
+ },
+ "shader_node_delete": {
+  "sig": "(target, material, node, figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "shader_node_types": {
+  "sig": "()",
+  "doc": "All node type strings accepted by shader_node_add.",
+  "mod": "api_materials"
+ },
+ "shader_set": {
+  "sig": "(target, material, node, inputs, figure=None)",
+  "doc": "Set node inputs: inputs={\"Base Color\":[1,0,0], \"Roughness\":0.2}.  `node` may be a node name.",
+  "mod": "api_materials"
+ },
+ "shader_set_root": {
+  "sig": "(target, material, node, engine='cycles', figure=None)",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "ui_click": {
+  "sig": "(x, y, target='auto', button='left', double=False, hold_ms=40)",
+  "doc": "Click at pixel (x,y) of the window screenshot returned by ui_screenshot.",
+  "mod": "api_ui"
+ },
+ "ui_close_dialog": {
+  "sig": "(result='cancel')",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_command": {
+  "sig": "(code)",
+  "doc": "poser.ProcessCommand(code) - send a Poser command id (see kCmdCode* constants).",
+  "mod": "api_ui"
+ },
+ "ui_drag": {
+  "sig": "(x1, y1, x2, y2, target='auto', button='left', steps=12)",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_key": {
+  "sig": "(key, target='auto')",
+  "doc": "Send a key press (named key like 'enter', 'escape', 'tab', 'f5', or a single character).",
+  "mod": "api_ui"
+ },
+ "ui_menu_invoke": {
+  "sig": "(path=None, item_id=None)",
+  "doc": "Click a menu item by its path ('File > Export > GLB...') or numeric id.",
+  "mod": "api_ui"
+ },
+ "ui_menu_list": {
+  "sig": "(filter=None, enabled_only=False)",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_palette": {
+  "sig": "(name, show=None)",
+  "doc": "Show/hide/query a palette: joint, group, library, walk, animation, pandp.",
+  "mod": "api_ui"
+ },
+ "ui_room": {
+  "sig": "(name=None)",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_screenshot": {
+  "sig": "(path, target='auto')",
+  "doc": "Screenshot ONLY Poser's own window (never the rest of the desktop).",
+  "mod": "api_ui"
+ },
+ "ui_scroll": {
+  "sig": "(x, y, clicks=1, target='auto')",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_type": {
+  "sig": "(text, target='auto')",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "ui_windows": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_ui"
+ },
+ "undo": {
+  "sig": "(n=1)",
+  "doc": "",
+  "mod": "api_scene"
+ },
+ "viewport_screenshot": {
+  "sig": "(path)",
+  "doc": "Capture Poser's main window (the live viewport + UI) as a PNG.",
+  "mod": "api_render"
+ },
+ "world_info": {
+  "sig": "()",
+  "doc": "",
+  "mod": "api_materials"
+ },
+ "world_set": {
+  "sig": "(background_color=None, sky=None, environment_image=None, environment_strength=None, environment_color=None, cycles_inputs=None, background_image=None, cast_light=None, sky_params=None, world_color=None)",
+  "doc": "Set the scene background / environment.\n\nbackground_color [r,g,b]  \u2014 sets viewport/FireFly background color and the Cycles world color.\nenvironment_image <path>  \u2014 HDRI used for Cycles background lighting (equirectangular image).\nsky: 'nishita'|'preetham'|'hosek' \u2014 Cycles procedural sky node.",
+  "mod": "api_materials"
+ }
+}
