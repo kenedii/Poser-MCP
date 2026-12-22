@@ -246,6 +246,18 @@ def scene_set(frame=None, num_frames=None, fps=None, output_res=None, background
     return done
 
 
+def scene_refresh():
+    """Redraw the Poser viewport (mesh_create / material_set skip per-call redraws for speed when scripting;
+    renderers do not need this, only the live viewport/preview screenshot does)."""
+    sc = scene()
+    sc.DrawAll()
+    try:
+        sc.UpdateBGPreview()
+    except Exception:
+        pass
+    return {"refreshed": True}
+
+
 def undo(n=1):
     for _ in range(int(n)):
         poser.Undo()
@@ -447,6 +459,66 @@ def actor_delete(name, figure=None):
     return {"deleted": n}
 
 
+def delete_props(pattern=None, kind="prop", dry_run=False):
+    """Bulk-delete props, lights or cameras whose name matches `pattern` (case-insensitive substring, or
+    * / ? wildcard such as 'Lamp*' or '*_tmp').  kind: prop | light | camera | any.  Figure body parts and Poser's
+    built-in actors (GROUND, UNIVERSE, Background*, Atmosphere*, Shadow Cam*) are never touched.  dry_run=True
+    only reports what would be deleted."""
+    import fnmatch
+    sc = scene()
+    pat = (pattern if pattern is not None else "*").lower()
+    wildcard = any(ch in pat for ch in "*?")
+    seen, matches = set(), []
+    pool = list(sc.Actors())
+    for getter in (sc.Lights, sc.Cameras):
+        try:
+            pool += list(getter())
+        except Exception:
+            pass
+    for a in pool:
+        try:
+            key = a.InternalName()
+            if key in seen:
+                continue
+            seen.add(key)
+            if a.IsBodyPart():
+                continue
+            if a.IsLight():
+                k = "light"
+            elif a.IsCamera():
+                k = "camera"
+            elif a.IsProp() or a.IsControlProp() or a.IsHairProp():
+                k = "prop"
+            else:
+                continue
+            nm = a.Name()
+            if nm in ("GROUND", "UNIVERSE", "FocusDistanceControl") or nm.startswith(("Background", "Atmosphere", "Shadow Cam")):
+                continue
+            if kind and kind != "any" and k != kind:
+                continue
+            low = nm.lower()
+            if not (fnmatch.fnmatchcase(low, pat) if wildcard else pat in low):
+                continue
+            matches.append((a, nm, k))
+        except Exception:
+            continue
+    deleted = []
+    if not dry_run:
+        for a, nm, k in matches:
+            try:
+                a.Delete()
+                deleted.append(nm)
+            except Exception:
+                pass
+        if deleted:
+            try:
+                sc.DrawAll()
+            except Exception:
+                pass
+    return {"matched": [m[1] for m in matches], "deleted": deleted if not dry_run else [],
+            "deleted_count": len(deleted), "dry_run": bool(dry_run), "kind": kind}
+
+
 def actor_duplicate(name, new_name=None, offset=None):
     """Duplicate a prop or figure via the Edit > Duplicate menu command."""
     sc = scene()
@@ -608,6 +680,106 @@ def figure_parts(name=None):
         out.append({"name": a.Name(), "parent": a.Parent().Name() if a.Parent() else None,
                     "dials": [p.Name() for p in a.Parameters() if not p.Hidden() and not p.IsMorphTarget()][:30]})
     return out
+
+
+# Andy mannequin conventions: right arm raise = Up-Down negative, forward = Back-Front positive;
+# left arm raise = Down-Up positive, forward = Front-Back negative; forearm bend = right Bend +, left Bend -.
+POSE_PRESETS = {
+    "stand": {"description": "Arms relaxed at the sides", "pose": {
+        "Right Shoulder": {"Up-Down": 72, "Back-Front": 4}, "Left Shoulder": {"Down-Up": -72, "Front-Back": -4},
+        "Right Forearm": {"Bend": 12}, "Left Forearm": {"Bend": -12}}},
+    "tpose": {"description": "Arms straight out to the sides (zero pose)", "pose": {}},
+    "wave": {"description": "Right hand raised, waving", "pose": {
+        "Right Shoulder": {"Up-Down": -82, "Back-Front": 10}, "Right Forearm": {"Bend": 95, "Twist": -20},
+        "Left Shoulder": {"Down-Up": -72, "Front-Back": -8}, "Left Forearm": {"Bend": -15},
+        "Head": {"Twist": -14, "Side-Side": 6}, "Chest": {"Twist": -8},
+        "Left Thigh": {"Side-Side": -4}, "Right Thigh": {"Side-Side": 4}}},
+    "cheer": {"description": "Both arms thrown up in a V, head tilted back", "pose": {
+        "Right Shoulder": {"Up-Down": -78, "Back-Front": 8}, "Left Shoulder": {"Down-Up": 78, "Front-Back": -8},
+        "Right Forearm": {"Bend": 25}, "Left Forearm": {"Bend": -25}, "Head": {"Bend": -10}, "Chest": {"Bend": -4},
+                "Left Thigh": {"Side-Side": -5}, "Right Thigh": {"Side-Side": 5}}},
+    "point": {"description": "Right arm pointing straight ahead", "pose": {
+        "Right Shoulder": {"Up-Down": 15, "Back-Front": 85}, "Right Forearm": {"Bend": 5},
+        "Left Shoulder": {"Down-Up": -72, "Front-Back": -4}, "Left Forearm": {"Bend": -12},
+        "Head": {"Twist": -10}, "Chest": {"Twist": 8}}},
+    "reach": {"description": "Both arms reaching forward", "pose": {
+        "Right Shoulder": {"Up-Down": -15, "Back-Front": 80}, "Left Shoulder": {"Down-Up": 15, "Front-Back": -80},
+        "Right Forearm": {"Bend": 18}, "Left Forearm": {"Bend": -18}, "Chest": {"Bend": 12}, "Head": {"Bend": -8},
+        "Left Thigh": {"Bend": -12}, "Right Thigh": {"Bend": 10}}},
+    "think": {"description": "Hand to chin, other arm at the hip", "pose": {
+        "Right Shoulder": {"Up-Down": 55, "Back-Front": 30}, "Right Forearm": {"Bend": 130},
+        "Left Shoulder": {"Down-Up": -60, "Front-Back": -20}, "Left Forearm": {"Bend": -100},
+        "Head": {"Bend": 10, "Twist": 15}, "Chest": {"Bend": 4}}},
+    "shrug": {"description": "Both palms up, head tilted", "pose": {
+        "Right Shoulder": {"Up-Down": 50, "Back-Front": 25}, "Right Forearm": {"Bend": 85},
+        "Left Shoulder": {"Down-Up": -50, "Front-Back": -25}, "Left Forearm": {"Bend": -85},
+        "Head": {"Side-Side": 10, "Bend": -4}, "Chest": {"Bend": -3}}},
+    "bow": {"description": "Formal bow from the waist", "pose": {
+        "Chest": {"Bend": 36}, "Head": {"Bend": 14}, "Hip": {"xRotate": -8},
+        "Right Shoulder": {"Up-Down": 68, "Back-Front": 12}, "Left Shoulder": {"Down-Up": -68, "Front-Back": -12},
+        "Right Forearm": {"Bend": 20}, "Left Forearm": {"Bend": -20}}},
+    "hero": {"description": "Wide power stance, right fist raised, left hand on hip", "pose": {
+        "Right Shoulder": {"Up-Down": -70, "Back-Front": 15}, "Right Forearm": {"Bend": 100}, "Right Hand": {"RightGrasp": 1.0},
+        "Left Shoulder": {"Down-Up": -55, "Front-Back": -15}, "Left Forearm": {"Bend": -105, "Twist": 20},
+        "Chest": {"Bend": -6}, "Head": {"Bend": -6, "Twist": -8},
+        "Left Thigh": {"Side-Side": -8}, "Right Thigh": {"Side-Side": 8}}},
+    "dance": {"description": "Disco point: one arm up, hip out, knee popped", "pose": {
+        "Right Shoulder": {"Up-Down": -75, "Back-Front": 15}, "Right Forearm": {"Bend": 35},
+        "Left Shoulder": {"Down-Up": -40, "Front-Back": -40}, "Left Forearm": {"Bend": -85},
+        "Chest": {"Twist": 25, "Side-Side": 10}, "Head": {"Twist": -22, "Side-Side": 8}, "Hip": {"yRotate": -15},
+        "Left Thigh": {"Bend": -35}, "Left Shin": {"Bend": 45}, "Right Thigh": {"Side-Side": 8}}},
+    "sit": {"description": "Seated (thighs and knees at 90 deg), hands on lap", "legs": True, "pose": {
+        "Left Thigh": {"Bend": -86, "Side-Side": -8}, "Right Thigh": {"Bend": -86, "Side-Side": 8},
+        "Left Shin": {"Bend": 86}, "Right Shin": {"Bend": 86},
+        "Right Shoulder": {"Up-Down": 40, "Back-Front": 45}, "Right Forearm": {"Bend": 55},
+        "Left Shoulder": {"Down-Up": -40, "Front-Back": -45}, "Left Forearm": {"Bend": -55},
+        "Chest": {"Bend": 6}, "Head": {"Bend": 4}}},
+    "run": {"description": "Running stride, opposite arm and leg forward", "legs": True, "pose": {
+        "Right Shoulder": {"Up-Down": 45, "Back-Front": 60}, "Right Forearm": {"Bend": 95},
+        "Left Shoulder": {"Down-Up": -55, "Front-Back": 40}, "Left Forearm": {"Bend": -95},
+        "Left Thigh": {"Bend": -55}, "Left Shin": {"Bend": 75}, "Right Thigh": {"Bend": 35}, "Right Shin": {"Bend": 55},
+        "Chest": {"Bend": 8, "Twist": 10}, "Head": {"Bend": -8}}},
+    "walk": {"description": "Mid-stride walk", "legs": True, "pose": {
+        "Left Thigh": {"Bend": -25}, "Left Shin": {"Bend": 15}, "Right Thigh": {"Bend": 20}, "Right Shin": {"Bend": 12},
+        "Right Shoulder": {"Up-Down": 60, "Back-Front": -25}, "Right Forearm": {"Bend": 35},
+        "Left Shoulder": {"Down-Up": -60, "Front-Back": 25}, "Left Forearm": {"Bend": -35}, "Chest": {"Twist": 6}}},
+    "crouch": {"description": "Deep crouch, one hand reaching down", "legs": True, "pose": {
+        "Left Thigh": {"Bend": -95}, "Right Thigh": {"Bend": -95}, "Left Shin": {"Bend": 115}, "Right Shin": {"Bend": 115},
+        "Left Foot": {"Bend": -25}, "Right Foot": {"Bend": -25}, "Chest": {"Bend": 22}, "Head": {"Bend": -18},
+        "Right Shoulder": {"Up-Down": 35, "Back-Front": 55}, "Right Forearm": {"Bend": 25},
+        "Left Shoulder": {"Down-Up": -35, "Front-Back": -55}, "Left Forearm": {"Bend": -25}}},
+}
+
+
+def pose_presets():
+    """Named poses for the humanoid figure (see pose_preset)."""
+    return {k: {"description": v["description"], "uses_leg_dials": bool(v.get("legs")), "pose": v["pose"]}
+            for k, v in POSE_PRESETS.items()}
+
+
+def pose_preset(figure=None, preset="wave", intensity=1.0, reset_first=True):
+    """Apply a named pose preset (pose_presets lists them: stand/tpose/wave/cheer/point/reach/think/shrug/bow/hero/
+    dance/sit/run/walk/crouch).  `intensity` scales all dial values (e.g. 0.6 for a subtler pose).  Presets that
+    bend the legs automatically disable the leg IK chains first."""
+    f = find_figure(figure)
+    key = str(preset).lower()
+    if key not in POSE_PRESETS:
+        raise ToolError("unknown pose preset %r. Presets: %s" % (preset, sorted(POSE_PRESETS)))
+    spec = POSE_PRESETS[key]
+    if spec.get("legs"):
+        try:
+            names = f.IkNames()
+            for nm in ("LeftLeg", "RightLeg"):
+                if nm in names:
+                    f.SetIkStatus(names.index(nm), 0)
+        except Exception:
+            pass
+    k = float(intensity)
+    scaled = {part: {pn: float(pv) * k for pn, pv in dials.items()} for part, dials in spec["pose"].items()}
+    res = pose_set(figure=f.Name(), pose=scaled, reset_first=reset_first)
+    res["preset"] = key
+    res["legs_ik_off"] = bool(spec.get("legs"))
+    return res
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1048,3 +1220,76 @@ def keyframes_delete(actor=None, figure=None, parameter=None, frame=None):
         except Exception:
             pass
     return {"deleted": n}
+
+
+def camera_path(camera=None, positions=None, look_at=None, start=0, end=60, interpolation="spline", make_current=True):
+    """Keyframe a camera along a path: positions = [[x,y,z], ...] (PNU world positions), look_at = one [x,y,z] point
+    or a list with one point per position.  Keys are spread evenly over frames start..end for position + rotation.
+    Works for both dolly and orbiting cameras."""
+    import math
+    sc = scene()
+    c = find_actor(camera) if camera else sc.CurrentCamera()
+    if not c.IsCamera():
+        raise ToolError("%s is not a camera" % c.Name())
+    if not positions or len(positions) < 2:
+        raise ToolError("positions needs at least 2 points [[x,y,z], ...]")
+    if look_at is None:
+        raise ToolError("look_at is required (a point, or one point per position)")
+    if isinstance(look_at[0], (list, tuple)):
+        looks = [[float(v) for v in p] for p in look_at]
+        if len(looks) != len(positions):
+            raise ToolError("look_at list must have the same length as positions")
+    else:
+        looks = [[float(v) for v in look_at]] * len(positions)
+    pos = [[float(v) for v in p] for p in positions]
+    n = len(pos)
+    frames = [int(round(start + (end - start) * i / float(n - 1))) for i in range(n)]
+    has_tran = c.Parameter("xTran") is not None
+
+    def setk(pn, frame, val):
+        p = c.Parameter(pn)
+        if p is None:
+            raise ToolError("camera has no parameter %s" % pn)
+        p.SetValueFrame(float(val), int(frame))
+        p.AddKeyFrame(int(frame))
+
+    if has_tran:
+        for i in range(n):
+            yaw, pitch = _look_at_angles(pos[i], looks[i])
+            for pn, val in zip(("xTran", "yTran", "zTran"), pos[i]):
+                setk(pn, frames[i], val)
+            for pn, val in zip(("xRotate", "yRotate", "zRotate"), (pitch, yaw, 0.0)):
+                setk(pn, frames[i], val)
+        rot_names = ("xRotate", "yRotate", "zRotate")
+        tr_names = ("xTran", "yTran", "zTran")
+    else:
+        for i in range(n):
+            yaw, pitch = _look_at_angles(pos[i], looks[i])
+            for pn, val in zip(("xOrbit", "yOrbit", "zOrbit"), (pitch, yaw, 0.0)):
+                c.Parameter(pn).SetValue(float(val))
+
+            def setd(d):
+                for pn, val in zip(("DollyX", "DollyY", "DollyZ"), d):
+                    c.Parameter(pn).SetValue(float(val))
+                return list(c.WorldDisplacement())
+            o = setd((0, 0, 0))
+            cols = [[a - b for a, b in zip(setd(e), o)] for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            diff = [p_ - o_ for p_, o_ in zip(pos[i], o)]
+            d = [sum(cols[k2][k] * diff[k] for k in range(3)) for k2 in range(3)]
+            for pn, val in zip(("DollyX", "DollyY", "DollyZ"), d):
+                setk(pn, frames[i], val)
+            for pn, val in zip(("xOrbit", "yOrbit", "zOrbit"), (pitch, yaw, 0.0)):
+                setk(pn, frames[i], val)
+        rot_names = ("xOrbit", "yOrbit", "zOrbit")
+        tr_names = ("DollyX", "DollyY", "DollyZ")
+    fn = {"linear": "SetRangeLinear", "spline": "SetRangeSpline", "constant": "SetRangeConstant"}.get(interpolation)
+    if fn:
+        for pn in tr_names + rot_names:
+            try:
+                getattr(c.Parameter(pn), fn)(frames[0], frames[-1])
+            except Exception:
+                pass
+    if make_current:
+        sc.SetCurrentCamera(c)
+    sc.DrawAll()
+    return {"camera": c.Name(), "frames": frames, "keys": n * 3, "interpolation": interpolation}

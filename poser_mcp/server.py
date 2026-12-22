@@ -73,6 +73,16 @@ def load_tools():
                    inputSchema={"type": "object", "properties": {"wait": {"type": "number"}}}),
         types.Tool(name="poser_reload", description="Hot-reload the bridge API modules inside Poser.",
                    inputSchema={"type": "object", "properties": {}}),
+        types.Tool(name="image_compare",
+                   description="Score an image (e.g. a render) against a reference: PSNR, SSIM, mean error, colour "
+                               "offset, per-region error grid; returns a side-by-side + error-heatmap sheet inline. "
+                               "Use it to iterate a scene toward a target picture. crop/reference_crop = "
+                               "[left,top,right,bottom] to score one region.",
+                   inputSchema={"type": "object", "properties": {
+                       "image": {"type": "string"}, "reference": {"type": "string"}, "out": {"type": "string"},
+                       "crop": {"type": "array", "items": {"type": "number"}},
+                       "reference_crop": {"type": "array", "items": {"type": "number"}},
+                       "grid": {"type": "integer"}}, "required": ["image", "reference"]}),
         types.Tool(name="view_image", description="Return an image file from disk inline (e.g. a previous render).",
                    inputSchema={"type": "object", "properties": {"path": {"type": "string"},
                                 "max_size": {"type": "integer"}}, "required": ["path"]}),
@@ -131,6 +141,10 @@ def _dispatch(name, args):
             return [text("launched, bridge not up yet")]
         if name == "poser_reload":
             return [text(client.reload())]
+        if name == "image_compare":
+            from imgtools import image_compare
+            r = image_compare(**args)
+            return [text(r), image_content(r["sheet"], 2400)]
         if name == "view_image":
             return [image_content(args["path"], int(args.get("max_size", 1280)))]
         if name == "poser_exec":

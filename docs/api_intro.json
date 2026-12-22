@@ -44,6 +44,11 @@
   "doc": "Dismiss the start-up 'Launcher' dialog by pressing its Open Scene button.",
   "mod": "api_ui"
  },
+ "background_image": {
+  "sig": "(path=None, color=None, clear=False)",
+  "doc": "Set (or clear) the scene background image shown behind the viewport/render, e.g. a reference picture to\nline a camera up against.  color: [r,g,b] 0-1 background colour.",
+  "mod": "api_extra"
+ },
  "batch": {
   "sig": "(calls, stop_on_error=True)",
   "doc": "Run many API calls in one round trip: calls=[{\"fn\":\"actor_set\",\"args\":{...}}, ...]. Returns each result.",
@@ -64,6 +69,11 @@
   "doc": "",
   "mod": "api_scene"
  },
+ "camera_path": {
+  "sig": "(camera=None, positions=None, look_at=None, start=0, end=60, interpolation='spline', make_current=True)",
+  "doc": "Keyframe a camera along a path: positions = [[x,y,z], ...] (PNU world positions), look_at = one [x,y,z] point\nor a list with one point per position.  Keys are spread evenly over frames start..end for position + rotation.\nWorks for both dolly and orbiting cameras.",
+  "mod": "api_scene"
+ },
  "camera_set": {
   "sig": "(name=None, translate=None, rotate=None, look_at=None, focal=None, fstop=None, focus_distance=None, near=None, far=None, make_current=False, aperture_blades=None, shutter=None, params=None, focus_on=None, rename=None)",
   "doc": "",
@@ -73,6 +83,11 @@
   "sig": "(hwnd, path)",
   "doc": "Capture a window (even if covered by others) with PrintWindow and save as PNG.",
   "mod": "api_ui"
+ },
+ "delete_props": {
+  "sig": "(pattern=None, kind='prop', dry_run=False)",
+  "doc": "Bulk-delete props, lights or cameras whose name matches `pattern` (case-insensitive substring, or\n* / ? wildcard such as 'Lamp*' or '*_tmp').  kind: prop | light | camera | any.  Figure body parts and Poser's\nbuilt-in actors (GROUND, UNIVERSE, Background*, Atmosphere*, Shadow Cam*) are never touched.  dry_run=True\nonly reports what would be deleted.",
+  "mod": "api_scene"
  },
  "environment_check": {
   "sig": "()",
@@ -119,6 +134,11 @@
   "doc": "",
   "mod": "api_mesh"
  },
+ "gen_checker_floor": {
+  "sig": "(width=10.0, depth=10.0, tiles_x=8, tiles_z=8, grout=0.02, alternate=True, **_)",
+  "doc": "Flat tiled floor in the XZ plane made of individual tile quads with thin grout gaps.  Uses two\nmaterials named CheckerA / CheckerB (set them with material_set(target=..., material='CheckerA', ...)).",
+  "mod": "api_mesh"
+ },
  "gen_cone": {
   "sig": "(radius=0.5, height=1.0, segments=32, cap=True, **_)",
   "doc": "",
@@ -127,6 +147,11 @@
  "gen_cylinder": {
   "sig": "(radius=0.5, height=1.0, segments=32, cap=True, radius_top=None, **_)",
   "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_dome": {
+  "sig": "(radius=0.5, height=None, segments=32, rings=10, **_)",
+  "doc": "Open-bottom hemisphere / ellipsoid cap sitting on y=0.",
   "mod": "api_mesh"
  },
  "gen_extrude": {
@@ -144,6 +169,11 @@
   "doc": "",
   "mod": "api_mesh"
  },
+ "gen_pyramid": {
+  "sig": "(sx=1.0, sy=1.0, sz=1.0, **_)",
+  "doc": "Four-sided pyramid: base sx x sz centered on y=0, apex at y=sy.",
+  "mod": "api_mesh"
+ },
  "gen_ring": {
   "sig": "(radius=0.5, width=0.1, thickness=0.02, segments=64, **_)",
   "doc": "Flat annulus/disc ring standing in XZ plane (useful for halos / rings / portals).",
@@ -152,6 +182,11 @@
  "gen_sphere": {
   "sig": "(radius=0.5, segments=32, rings=16, **_)",
   "doc": "",
+  "mod": "api_mesh"
+ },
+ "gen_steps": {
+  "sig": "(steps=6, width=2.0, rise=0.18, run=0.28, **_)",
+  "doc": "Solid staircase ascending toward -Z; bottom step front edge at z=0, top step at y=steps*rise.",
   "mod": "api_mesh"
  },
  "gen_terrain": {
@@ -169,10 +204,30 @@
   "doc": "Sweep a circle along a 3D polyline path [[x,y,z],...].",
   "mod": "api_mesh"
  },
+ "hair_grow": {
+  "sig": "(target, name='Hair', figure=None, color=None, tip_color=None, simulate_frames=0, **settings)",
+  "doc": "Grow Poser strand (dynamic) hair from a PROP (e.g. a skull-cap made with mesh_primitive kind='sphere'\nand parented to the head).  Growing on figure body parts directly can crash Poser, so this is prop-only.\n\nsettings (PNU / Poser units): length_min, length_max, density (hairs per unit area, e.g. 20000-200000),\nroot_width, tip_width (pixels), verts_per_hair, pull_back, pull_down, pull_left, clumpiness,\nkink_strength, kink_scale, kink_delay, gravity, bend_resistance, root_stiffness, spring_strength,\nair_damping, position_force, collisions (bool).\ncolor / tip_color: [r,g,b] for a Cycles hair shader (root->tip).  simulate_frames>0 runs the dynamics.",
+  "mod": "api_extra"
+ },
+ "hair_list": {
+  "sig": "()",
+  "doc": "List every strand-hair group in the scene with its growth / dynamics settings.",
+  "mod": "api_extra"
+ },
+ "hair_set": {
+  "sig": "(growth_actor, group=None, regrow=True, simulate=False, **settings)",
+  "doc": "Change settings of an existing hair group (see hair_grow for keys) and optionally regrow / re-simulate.",
+  "mod": "api_extra"
+ },
  "hello": {
   "sig": "()",
   "doc": "",
   "mod": "api"
+ },
+ "image_card": {
+  "sig": "(path, name='ImageCard', height=1.0, translate=None, rotate=None, emissive=True, strength=1.0, double_sided=True)",
+  "doc": "Create a flat card textured with an image, sized to the image's aspect ratio (height in PNU, standing in\nthe XY plane facing +Z).  emissive=True makes it self-lit (an exact backdrop / matte painting / screen);\notherwise it is a diffuse card.",
+  "mod": "api_extra"
  },
  "import_model": {
   "sig": "(path, name=None, scale_percent=None, place_on_floor=False, centered=False, options=None)",
@@ -223,6 +278,11 @@
   "sig": "(name, kind=None, on=None, color=None, intensity=None, shadow=None, translate=None, rotate=None, point_at=None, attenuation=None, angle_start=None, angle_end=None, dist_start=None, dist_end=None, shadow_blur=None, shadow_samples=None, shadow_bias=None, atmosphere_strength=None, rename=None, ao=None, _created=False)",
   "doc": "",
   "mod": "api_scene"
+ },
+ "magnet_create": {
+  "sig": "(target, figure=None, base=None, zone_radius=None, move=None, scale=None, rotate=None, affect=None, name=None)",
+  "doc": "Sculpt a figure part or prop with a Poser magnet.\n\ntarget: actor (body part / prop) the magnet is created on.  base: [x,y,z] world position of the magnet base &\nzone (defaults to the target's centre).  zone_radius: falloff radius (PNU).  move: [dx,dy,dz] magnet\ntranslation (pulls geometry in the zone);  scale: uniform or [sx,sy,sz] magnet scale (inflates/deflates);\nrotate: [rx,ry,rz] degrees.  affect: extra actor names (same figure) the magnet should also deform.\nReturns the created magnet / base / zone actor names (use actor_set / actor_delete on them later).",
+  "mod": "api_extra"
  },
  "main_frame": {
   "sig": "()",
@@ -290,7 +350,7 @@
   "mod": "api_misc"
  },
  "mesh_primitive": {
-  "sig": "(kind, name=None, material='Surface', translate=None, rotate=None, scale=None, smooth=True, flip_normals=False, params=None)",
+  "sig": "(kind, name=None, material='Surface', materials=None, translate=None, rotate=None, scale=None, smooth=True, flip_normals=False, params=None)",
   "doc": "",
   "mod": "api_mesh"
  },
@@ -312,6 +372,16 @@
  "pose_get": {
   "sig": "(figure=None, include_morphs=False, tolerance=0.0001, parts=None)",
   "doc": "Return every non-default parameter of a figure as {part: {param: value}}.",
+  "mod": "api_scene"
+ },
+ "pose_preset": {
+  "sig": "(figure=None, preset='wave', intensity=1.0, reset_first=True)",
+  "doc": "Apply a named pose preset (pose_presets lists them: stand/tpose/wave/cheer/point/reach/think/shrug/bow/hero/\ndance/sit/run/walk/crouch).  `intensity` scales all dial values (e.g. 0.6 for a subtler pose).  Presets that\nbend the legs automatically disable the leg IK chains first.",
+  "mod": "api_scene"
+ },
+ "pose_presets": {
+  "sig": "()",
+  "doc": "Named poses for the humanoid figure (see pose_preset).",
   "mod": "api_scene"
  },
  "pose_set": {
@@ -394,6 +464,11 @@
   "doc": "Hierarchy tree of every actor (parent -> children), with kind and visibility.",
   "mod": "api_misc"
  },
+ "scene_refresh": {
+  "sig": "()",
+  "doc": "Redraw the Poser viewport (mesh_create / material_set skip per-call redraws for speed when scripting;\nrenderers do not need this, only the live viewport/preview screenshot does).",
+  "mod": "api_scene"
+ },
  "scene_save": {
   "sig": "(path=None)",
   "doc": "",
@@ -448,6 +523,16 @@
   "sig": "(target, material, node, engine='cycles', figure=None)",
   "doc": "",
   "mod": "api_materials"
+ },
+ "simulation_run": {
+  "sig": "(name=None, kind='cloth', start=None, end=None, steps_per_sec=None, clear=False)",
+  "doc": "Calculate (or clear) a cloth simulation by name (all cloth sims when name is None).",
+  "mod": "api_extra"
+ },
+ "simulations_list": {
+  "sig": "()",
+  "doc": "List cloth (physics cloth) and bullet simulations in the scene.  (Poser 14's Python can run / clear\nsimulations but not create them; set new ones up in the Cloth/Physics rooms, e.g. via ui_room.)",
+  "mod": "api_extra"
  },
  "snapshot_list": {
   "sig": "()",
@@ -543,6 +628,16 @@
   "sig": "(path)",
   "doc": "Capture Poser's main window (the live viewport + UI) as a PNG.",
   "mod": "api_render"
+ },
+ "wave_create": {
+  "sig": "(target, figure=None, amplitude=None, wavelength=None, phase=None, name=None)",
+  "doc": "Add a Poser wave deformer to an actor (ripples / water / flags).  Parameter values are set when given;\nanimate `phase` with keyframes_set for motion.  Returns created actor names and the wave's parameters.",
+  "mod": "api_extra"
+ },
+ "world_gradient": {
+  "sig": "(top=(0.02, 0.02, 0.08), horizon=(1.0, 0.4, 0.3), bottom=(0.02, 0.02, 0.03), strength=1.0, sun=None, glow=None, stars=0, star_brightness=1.0, path=None, cast_light=True, width=512, height=256, seed=1)",
+  "doc": "Procedural equirectangular sky gradient, saved as an image and set as the Cycles environment.\n\ntop / horizon / bottom: [r,g,b] colors (zenith, horizon band, nadir).\nsun: {\"azimuth\": deg (0..360), \"elevation\": deg, \"color\": [r,g,b], \"size\": deg, \"glow\": 0..1} draws a sun disc + halo.\nglow: [r,g,b] extra bright band hugging the horizon.  stars: number of stars above the horizon.\nThe image is written to `path` (default: a temp file) and fed to world_set(environment_image=...).\nIn SuperFly/Cycles the sky is both visible in the background and lights the scene (cast_light).",
+  "mod": "api_materials"
  },
  "world_info": {
   "sig": "()",

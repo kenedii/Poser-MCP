@@ -7,6 +7,7 @@ from api_mesh import *  # noqa: F401,F403
 from api_materials import *  # noqa: F401,F403
 from api_render import *  # noqa: F401,F403
 from api_misc import *  # noqa: F401,F403
+from api_extra import *  # noqa: F401,F403
 
 
 def hello():

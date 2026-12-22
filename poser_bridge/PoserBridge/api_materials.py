@@ -1,4 +1,5 @@
 """Materials & shader trees (FireFly "Poser Surface" tree and SuperFly/Cycles tree live in one ShaderTree)."""
+import math
 import os
 
 import poser
@@ -496,6 +497,23 @@ PRESETS = {
     "pearl": dict(color=[0.95, 0.92, 0.98], diffuse=0.8, metallic=0.3, roughness=0.08, reflectivity=0.5),
     "car_paint": dict(color=[0.7, 0.02, 0.05], diffuse=0.8, metallic=0.4, roughness=0.12, reflectivity=0.6),
     "black_gloss": dict(color=[0.01, 0.01, 0.012], diffuse=1.0, metallic=0.0, roughness=0.03, reflectivity=0.6),
+    "water": dict(color=[0.08, 0.5, 0.62], diffuse=0.0, transmission=0.92, ior=1.33, roughness=0.03, reflectivity=0.2),
+    "wood": dict(color=[0.45, 0.27, 0.12], diffuse=1.0, metallic=0.0, roughness=0.5, specular=0.3, reflectivity=0.06,
+                 bump=0.15),
+    "carpet": dict(color=[0.32, 0.08, 0.1], diffuse=1.0, metallic=0.0, roughness=0.95, specular=0.0, bump=0.35),
+    "skin": dict(color=[0.80, 0.56, 0.44], diffuse=1.0, metallic=0.0, roughness=0.42, specular=0.35,
+                 translucence=0.5),
+    "latex": dict(color=[0.86, 0.86, 0.88], diffuse=1.0, metallic=0.0, roughness=0.07, specular=1.0,
+                  reflectivity=0.25),
+    "hair": dict(color=[0.03, 0.025, 0.022], diffuse=1.0, metallic=0.0, roughness=0.32, specular=0.6),
+    "velvet": dict(color=[0.45, 0.02, 0.03], diffuse=1.0, metallic=0.0, roughness=0.6, specular=0.15,
+                   cycles={"Sheen Weight": 0.8}),
+    "beige_plastic": dict(color=[0.78, 0.74, 0.62], diffuse=1.0, metallic=0.0, roughness=0.32, specular=0.45,
+                          reflectivity=0.05),
+    "clear_plastic": dict(color=[0.55, 0.85, 1.0], diffuse=0.35, metallic=0.0, roughness=0.06, opacity=0.42,
+                          reflectivity=0.4, specular=1.0),
+    "milk_glass": dict(color=[0.95, 0.97, 1.0], diffuse=0.3, roughness=0.2, transmission=0.8, ior=1.45,
+                       reflectivity=0.2),
 }
 
 
@@ -531,7 +549,6 @@ def material_set(target=None, material=None, figure=None, color=None, texture=No
     sel, owner = _materials(target, material, figure)
     for m in sel:
         _apply_surface(m, p)
-    scene().DrawAll()
     return {"owner": owner, "materials": [m.Name() for m in sel], "applied": sorted(p)}
 
 
@@ -680,3 +697,63 @@ def world_set(background_color=None, sky=None, environment_image=None, environme
     except Exception:
         pass
     return done
+
+
+def world_gradient(top=(0.02, 0.02, 0.08), horizon=(1.0, 0.4, 0.3), bottom=(0.02, 0.02, 0.03),
+                   strength=1.0, sun=None, glow=None, stars=0, star_brightness=1.0, path=None, cast_light=True,
+                   width=512, height=256, seed=1):
+    """Procedural equirectangular sky gradient, saved as an image and set as the Cycles environment.
+
+    top / horizon / bottom: [r,g,b] colors (zenith, horizon band, nadir).
+    sun: {"azimuth": deg (0..360), "elevation": deg, "color": [r,g,b], "size": deg, "glow": 0..1} draws a sun disc + halo.
+    glow: [r,g,b] extra bright band hugging the horizon.  stars: number of stars above the horizon.
+    The image is written to `path` (default: a temp file) and fed to world_set(environment_image=...).
+    In SuperFly/Cycles the sky is both visible in the background and lights the scene (cast_light).
+    """
+    import tempfile
+    import numpy as np
+    from PIL import Image
+    W, H = int(width), int(height)
+    top, horizon, bottom = normalize_color(top), normalize_color(horizon), normalize_color(bottom)
+    jj = np.arange(H, dtype=float)[:, None]
+    ii = np.arange(W, dtype=float)[None, :]
+    el = (0.5 - (jj + 0.5) / H) * np.pi          # +pi/2 zenith ... -pi/2 nadir
+    az = ((ii + 0.5) / W) * 2 * np.pi
+    t = np.clip(np.abs(el) / (np.pi / 2), 0, 1)
+    img = np.zeros((H, W, 3), dtype=float)
+    for c in range(3):
+        img[:, :, c] = np.where(el >= 0, horizon[c] * (1 - t) + top[c] * t, horizon[c] * (1 - t) + bottom[c] * t)
+    if glow is not None:
+        g = np.array(normalize_color(glow), dtype=float)
+        w = np.exp(-(el / 0.20) ** 2) * 0.7
+        img = img * (1 - w[:, :, None]) + g[None, None, :] * w[:, :, None]
+    if sun:
+        saz = math.radians(float(sun.get("azimuth", 180.0)))
+        sel = math.radians(float(sun.get("elevation", 12.0)))
+        sc = np.array(normalize_color(sun.get("color", [1.0, 0.92, 0.78])), dtype=float)
+        size = math.radians(float(sun.get("size", 6.0)))
+        halo = float(sun.get("glow", 0.45))
+        dx = np.cos(el) * np.cos(az); dy = np.sin(el) + 0 * az; dz = np.cos(el) * np.sin(az)
+        dot = dx * math.cos(sel) * math.cos(saz) + dy * math.sin(sel) + dz * math.cos(sel) * math.sin(saz)
+        ang = np.arccos(np.clip(dot, -1.0, 1.0))
+        disc = np.clip((size - ang) / (size * 0.12 + 1e-6), 0, 1)
+        hw = np.exp(-(ang / (size * 4.0)) ** 2) * halo
+        env = np.clip(disc * 1.6 + hw, 0, 1.5)
+        img = img * (1 - np.clip(env, 0, 1)[:, :, None] * 0.85) + sc[None, None, :] * env[:, :, None]
+    img = np.clip(img, 0, 1)
+    if stars:
+        rng = np.random.RandomState(int(seed))
+        n = int(stars)
+        cols = rng.randint(0, W, n)
+        rows = (rng.rand(n) ** 1.4 * (H * 0.46)).astype(int)
+        for r, c in zip(rows, cols):
+            b = float(star_brightness) * rng.uniform(0.45, 1.0)
+            img[r, c] = np.clip(img[r, c] + b * rng.uniform(0.85, 1.0) * np.array([1.0, 0.97, 0.92]), 0, 1)
+            if r + 1 < H and rng.rand() < 0.3:
+                img[r + 1, c] = np.clip(img[r + 1, c] + b * 0.4, 0, 1)
+    path = os.path.abspath(path) if path else os.path.join(tempfile.gettempdir(), "poser_world_gradient.jpg")
+    if not os.path.isdir(os.path.dirname(path)):
+        os.makedirs(os.path.dirname(path))
+    Image.fromarray((img * 255).astype("uint8")).save(path, quality=93)
+    res = world_set(environment_image=path, environment_strength=float(strength), cast_light=cast_light)
+    return {"path": path, "world": res}

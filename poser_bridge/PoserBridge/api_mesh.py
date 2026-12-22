@@ -83,7 +83,8 @@ def mesh_create(name, vertices, faces, uvs=None, uv_faces=None, materials=None, 
         else:
             for n, v in zip(("xScale", "yScale", "zScale"), scale):
                 prop.Parameter(n).SetValue(float(v))
-    sc.DrawAll()
+    # NOTE: no sc.DrawAll() here - building hundreds of props is ~10x faster without a full redraw per call;
+    # the renderer and scene_refresh() both pick up the geometry.
     return {"actor": prop.Name(), "vertices": nv, "faces": len(faces),
             "materials": [m.Name() for m in prop.Materials()]}
 
@@ -322,19 +323,79 @@ def gen_terrain(width=10.0, depth=10.0, seg_x=64, seg_z=64, height=1.0, frequenc
     return {"vertices": verts, "faces": _grid_faces(seg_z + 1, seg_x + 1), "uvs": uvs}
 
 
+def gen_dome(radius=0.5, height=None, segments=32, rings=10, **_):
+    """Open-bottom hemisphere / ellipsoid cap sitting on y=0."""
+    h = radius if height is None else height
+    prof = []
+    for k in range(rings + 1):
+        a = (math.pi / 2) * k / rings
+        prof.append([radius * math.cos(a), h * math.sin(a)])
+    prof[-1][0] = 0.0
+    return gen_lathe(prof, segments)
+
+
+def gen_pyramid(sx=1.0, sy=1.0, sz=1.0, **_):
+    """Four-sided pyramid: base sx x sz centered on y=0, apex at y=sy."""
+    x, y, z = sx / 2.0, float(sy), sz / 2.0
+    verts = [[-x, 0, -z], [x, 0, -z], [x, 0, z], [-x, 0, z], [0, y, 0]]
+    faces = [[3, 2, 4], [2, 1, 4], [1, 0, 4], [0, 3, 4], [0, 1, 2, 3]]
+    return {"vertices": verts, "faces": faces, "uvs": None}
+
+
+def gen_steps(steps=6, width=2.0, rise=0.18, run=0.28, **_):
+    """Solid staircase ascending toward -Z; bottom step front edge at z=0, top step at y=steps*rise."""
+    steps = int(steps)
+    verts, faces = [], []
+
+    def box(x0, x1, y0, y1, z0, z1):
+        b = len(verts)
+        verts.extend([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+                      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]])
+        for q in ([0, 1, 2, 3], [5, 4, 7, 6], [1, 5, 6, 2], [4, 0, 3, 7], [3, 2, 6, 7], [4, 5, 1, 0]):
+            faces.append([b + i for i in q])
+    for k in range(steps):
+        z1 = -k * run
+        box(-width / 2.0, width / 2.0, 0.0, (k + 1) * rise, z1 - run, z1)
+    return {"vertices": verts, "faces": faces, "uvs": None}
+
+
+def gen_checker_floor(width=10.0, depth=10.0, tiles_x=8, tiles_z=8, grout=0.02, alternate=True, **_):
+    """Flat tiled floor in the XZ plane made of individual tile quads with thin grout gaps.  Uses two
+    materials named CheckerA / CheckerB (set them with material_set(target=..., material='CheckerA', ...))."""
+    verts, faces, fm = [], [], []
+    tw, td = float(width) / int(tiles_x), float(depth) / int(tiles_z)
+    g = float(grout) / 2.0
+    for ix in range(int(tiles_x)):
+        for iz in range(int(tiles_z)):
+            x0 = -width / 2.0 + ix * tw + g
+            x1 = -width / 2.0 + (ix + 1) * tw - g
+            z0 = -depth / 2.0 + iz * td + g
+            z1 = -depth / 2.0 + (iz + 1) * td - g
+            b = len(verts)
+            verts += [[x0, 0.0, z1], [x1, 0.0, z1], [x1, 0.0, z0], [x0, 0.0, z0]]
+            faces.append([b, b + 1, b + 2, b + 3])
+            fm.append((ix + iz) % 2 if alternate else 0)
+    return {"vertices": verts, "faces": faces, "uvs": None, "face_materials": fm,
+            "materials": ["CheckerA", "CheckerB"]}
+
+
 GENERATORS = {"box": gen_box, "cube": gen_box, "plane": gen_plane, "sphere": gen_sphere, "lathe": gen_lathe,
               "cylinder": gen_cylinder, "cone": gen_cone, "capsule": gen_capsule, "torus": gen_torus,
-              "extrude": gen_extrude, "tube": gen_tube, "ring": gen_ring, "terrain": gen_terrain}
+              "extrude": gen_extrude, "tube": gen_tube, "ring": gen_ring, "terrain": gen_terrain,
+              "dome": gen_dome, "pyramid": gen_pyramid, "steps": gen_steps, "checker_floor": gen_checker_floor}
 
 
-def mesh_primitive(kind, name=None, material="Surface", translate=None, rotate=None, scale=None, smooth=True,
-                   flip_normals=False, params=None):
-    """Generate and create a parametric primitive.  kinds: %s""" % ", ".join(sorted(GENERATORS))
+def mesh_primitive(kind, name=None, material="Surface", materials=None, translate=None, rotate=None, scale=None,
+                   smooth=True, flip_normals=False, params=None):
+    """Generate and create a parametric primitive.  kinds: %s
+
+    `checker_floor` creates two materials (CheckerA / CheckerB) unless `materials=["A","B"]` is given.""" % ", ".join(sorted(GENERATORS))
     if kind not in GENERATORS:
         raise ToolError("unknown primitive %r; choose from %s" % (kind, sorted(GENERATORS)))
     g = GENERATORS[kind](**(params or {}))
+    mats = materials or g.get("materials") or [material]
     r = mesh_create(name or kind.capitalize(), g["vertices"], g["faces"], uvs=g.get("uvs"),
-                    materials=[material], translate=translate, rotate=rotate, scale=scale,
-                    smooth=smooth, flip_normals=flip_normals)
+                    materials=mats, face_materials=g.get("face_materials"), translate=translate, rotate=rotate,
+                    scale=scale, smooth=smooth, flip_normals=flip_normals)
     r["kind"] = kind
     return r
